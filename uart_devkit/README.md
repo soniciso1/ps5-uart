@@ -159,6 +159,9 @@ pico  gpio    emc header
 ```
 `emc reset#` is used to detect liveness and reset emc in case of crash.
 
+`pico` column = physical pin on a genuine Raspberry Pi Pico (RP2040): pin 1 = GP0, same as upstream. Clone board pin numbering is not covered.
+Wiring diagram: ![Pico wiring](notes/pico_wiring.png)
+
 The button on the pico will reset it to flash mode.
 
 Note: If you only want access to EMC, you can use connectors near bt/wifi module:  
@@ -176,6 +179,12 @@ Use the devkit vias below instead (locations shown relative to the markings abov
 
 #### CP box
 The CP box board needs to be plugged in for the APU to power on. Without the CP box the EMC power sequence fails at the BTFW DL setup (`sc cmd resp err[80000062]`) and ends in `system:FATAL ERROR` (`state` 0007). With the CP box attached (`cpid` -> CPID 00000001 / CPSTATE 00000001) the EMC stays in `system:Standby` and power-on runs through to `SOC ON`.
+
+#### Testkit note (SANO-010)
+Same SANO-010 board and via points as the devkit, so the devkit via photos above apply. Testkit differences:
+- No CP box required: the APU powers on without it (the `sc cmd resp err[80000062]` / `state` 0007 power-sequence failure above is devkit-only).
+- EMC firmware 2.50 is identical to devkit 2.50: version string `E1E 0001 001E 0000 244D` (testkit sflash slot A `emc_ipl` is byte-identical to devkit 2.50 slot A). No new fw constants entry needed.
+- Pico wiring unchanged: pin 1 = GP0 (UART0 TX) -> EMC RX (header 6 / "EMC RX" via), per the table and diagram above.
 
 
 ## host pc setup
